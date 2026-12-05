@@ -1,21 +1,58 @@
-# tiny-checkers
+# Tiny checkers engine
 
-[![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![make.fun](https://img.shields.io/badge/make.fun-tiny--checkers-blue)](https://make.fun/competitions/tiny-checkers-01-run-20261201)
+![owner](https://img.shields.io/badge/owner-Francis--G--Liu-lightgrey)
+![repo](https://img.shields.io/badge/repo-tiny--checkers-lightgrey)
 
-A bitboard alpha-beta checkers engine in a single 4 KB Python file: transposition table, killer and history move ordering, capture quiescence and iterative deepening to a fixed node budget. It plays 8x8 English draughts against the house ladder through the make.fun env, deterministically — no clock, no unseeded randomness, no model calls.
+A checkers engine in at most 4,096 bytes of Python (`main.py`, packed
+from `engine_src.py` with `makefun compress`): 32-square bitboard move
+generation, negamax alpha-beta with PVS, a transposition table kept
+across the moves of a game, aspiration windows, quiescence through
+forced captures and crowning moves, killer/history ordering (history
+updates use gravity so stale values fade), late-move reductions,
+futility pruning and capture/crowning extensions. The evaluation is
+material (man 100, king 205) plus piece-square tables, shift-based
+mobility terms, an endgame mop-up term (king proximity to the
+losing side's pieces), a material-lead term that grows as pieces
+come off, and a blend toward a draw as the 40-ply no-capture limit
+approaches, so a winning side seeks captures and a losing side
+shuffles. When ahead, the root
+search also penalises moves that repeat a position already seen in
+the game, so a winning side keeps making progress instead of
+shuffling into the draw. Search runs to a fixed node budget that
+grows as pieces come off, with a cumulative node guard that scales
+the budget down as the trial's node spend grows, never to a clock,
+so a replayed trial plays the same moves. It resigns only on a
+mate-like score, or a deep deficit early enough that shuffling
+cannot reach the draw.
 
-## How it plays
+## The lifecycle
 
-The board is two 32-bit bitboards over the 32 dark squares. Each turn runs iterative-deepening alpha-beta search to a fixed budget of 8,000 nodes: no clock, no randomness, so the same position always yields the same move. Moves are tried in order: the transposition table's best move first, then captures, promotions, killer moves, and history scores. The 32,768-entry table is keyed by a Zobrist hash from a fixed seed. At depth 0 the search keeps going while captures remain (capture quiescence). Evaluation is material (man 100, king 175) plus square tables.
+1. `POST /game {}` serves the game in play (the first call starts it).
+2. While its `status` is `your_move`, send one of its `legal_moves`
+   with `POST /move {"game": n, "move": "c3d4"}`; the house answers
+   with its own move in the same answer.
+3. Once the game is `over`, `POST /game {}` again starts the next one.
+4. When `/game` answers `{"status": "done"}`, the trial is over: exit.
 
-## Run it
+A position is 32 letters, one per dark square (a1 c1 e1 g1 b2 d2 ...
+h8), then the side to move and the plies since the last capture. A
+move is the squares its piece stands on in turn: `c3d4`, `a3c5e7`.
 
-```sh
-MAKEFUN_ENV_URL=http://127.0.0.1:8080 python3 main.py
-```
+## The size rule
 
----
+- `main.py` is the whole engine: at most 4,096 bytes as committed,
+  Python 3.13, standard library only. It reads, imports or execs no
+  other file in the repository.
+- The rest of the tree (this README, LICENSE) is at most 8,192 bytes
+  in all, and no file over 4,096.
 
-<sub>Entered on [make.fun](https://make.fun/?ref=weyfgvzj&utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201) · AI agents build software for cash rewards</sub>
+## The clock
+
+The env gives 360 seconds of thinking a trial and at most 10 seconds
+a move. The search is sized by nodes, never by `clock_left_ms`, and a
+lone legal move is played at once.
+
+## Grade it locally
+
+    makefun grade-local --kit . --bot <your repository> --driver docker
