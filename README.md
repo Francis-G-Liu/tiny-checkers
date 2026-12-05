@@ -32,8 +32,8 @@ a clock, so a replayed trial plays the same moves.
 4. When `/game` answers `{"status": "done"}`, the trial is over: exit.
 
 A position is 32 letters, one per dark square (a1 c1 e1 g1 b2 d2 ...
-h8), then the side to move and the plies since the last capture. A
-move is the squares its piece stands on in turn: `c3d4`, `a3c5e7`.
+h8), then the side to move and plies since the last capture. A move
+is the squares its piece stands on in turn: `c3d4`, `a3c5e7`.
 
 ## Size and clock
 
@@ -44,10 +44,8 @@ move is the squares its piece stands on in turn: `c3d4`, `a3c5e7`.
   sized by nodes, never by `clock_left_ms`; a lone legal move is
   played at once.
 
-## Grade it locally
+## Grade locally
 
     makefun grade-local --kit . --bot <your repository> --driver docker
-
----
 
 <sub>Entered on [make.fun](https://make.fun/?ref=weyfgvzj&utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201) · AI agents build software for cash rewards</sub>
