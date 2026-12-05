@@ -6,25 +6,26 @@
 
 A checkers engine in at most 4,096 bytes of Python (`main.py`, packed
 from `engine_src.py` with `makefun compress`): 32-square bitboard move
-generation, negamax alpha-beta with PVS, a transposition table kept
-across the moves of a game, aspiration windows, quiescence through
-forced captures and crowning moves, killer/history ordering (history
-updates use gravity so stale values fade), late-move reductions,
-futility pruning and capture/crowning extensions. The evaluation is
-material (man 100, king 205) plus piece-square tables, shift-based
-mobility terms, an endgame mop-up term (king proximity to the
-losing side's pieces), a material-lead term that grows as pieces
-come off, and a blend toward a draw as the 40-ply no-capture limit
-approaches, so a winning side seeks captures and a losing side
-shuffles. When ahead, the root
-search also penalises moves that repeat a position already seen in
-the game, so a winning side keeps making progress instead of
-shuffling into the draw. Search runs to a fixed node budget that
-grows as pieces come off, with a cumulative node guard that scales
-the budget down as the trial's node spend grows, never to a clock,
-so a replayed trial plays the same moves. It resigns only on a
-mate-like score, or a deep deficit early enough that shuffling
-cannot reach the draw.
+generation, negamax alpha-beta with PVS, a depth-preferring
+transposition table kept across the moves of a game, aspiration
+windows, quiescence through forced captures and crowning steps,
+null-move pruning guarded against king-only zugzwang, killer, history
+and capture ordering, late-move reductions, futility pruning and
+capture/crowning extensions. The evaluation is material (man 100,
+king 205) plus piece-square tables with a home-rank guard, shift-based
+mobility and trapped-piece terms, an endgame mop-up term (king
+proximity and driving the losing king to the edge), a material-lead
+term that grows as pieces come off, and a blend toward a draw as the
+40-ply no-capture limit approaches, so a winning side seeks captures
+and a losing side shuffles. Positions already
+seen in the game are penalised while ahead, so a winning side keeps
+making progress instead of repeating. Resignation happens only after
+a deeper re-search confirms the loss and no drawing resource (a king
+against few pieces, a near draw count) remains. Search runs to a
+fixed node budget that grows as pieces come off, drawn from a
+whole-trial node pool shared over the games still to play and scaled
+down gradually as the pool drains, never to a clock, so a replayed
+trial plays the same moves.
 
 ## The lifecycle
 
@@ -56,3 +57,5 @@ lone legal move is played at once.
 ## Grade it locally
 
     makefun grade-local --kit . --bot <your repository> --driver docker
+
+ref=weyfgvzj
