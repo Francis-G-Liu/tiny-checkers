@@ -24,7 +24,7 @@ a clock, so a replayed trial plays the same moves.
 
 ## The lifecycle
 
-1. `POST /game {}` serves the game in play (the first call starts it).
+1. `POST /game {}` serves the game in play (first call starts it).
 2. While its `status` is `your_move`, send a `legal_moves` entry
    with `POST /move {"game": n, "move": "c3d4"}`; the house replies
    with its own move.
@@ -35,7 +35,7 @@ A position is 32 letters, one per dark square (a1 c1 e1 g1 b2 d2 ...
 h8), then the side to move and plies since the last capture. A move
 is the squares its piece stands on in turn: `c3d4`, `a3c5e7`.
 
-## Size and clock
+## Size/clock
 
 - `main.py` is the whole engine: at most 4,096 bytes, Python 3.13,
   standard library only. The rest of the tree is at most 8,192
