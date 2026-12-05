@@ -25,10 +25,10 @@ a clock, so a replayed trial plays the same moves.
 ## The lifecycle
 
 1. `POST /game {}` serves the game in play (the first call starts it).
-2. While its `status` is `your_move`, send one of its `legal_moves`
-   with `POST /move {"game": n, "move": "c3d4"}`; the house answers
-   with its own move in the same answer.
-3. Once the game is `over`, `POST /game {}` again starts the next one.
+2. While its `status` is `your_move`, send a `legal_moves` entry
+   with `POST /move {"game": n, "move": "c3d4"}`; the house replies
+   with its own move.
+3. Once the game is `over`, `POST /game {}` starts the next one.
 4. When `/game` answers `{"status": "done"}`, the trial is over: exit.
 
 A position is 32 letters, one per dark square (a1 c1 e1 g1 b2 d2 ...
