@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-A bitboard negamax checkers engine (English draughts) in 4 KB of Python: alpha-beta search with transposition table, killers, history, null-move pruning, late-move reductions and capture quiescence, under a fixed node budget. Evaluation: material, piece-square terms, mobility, passed men and endgame corner pressure.
+A bitboard negamax checkers engine (English draughts) in 4 KB of Python: iterative-deepening alpha-beta with aspiration windows, transposition table, killers, countermoves, history with malus, null-move pruning, static-eval pruning, late-move reductions and capture-plus-promotion quiescence, under a fixed node budget. Evaluation: material, piece-square terms, mobility, isolated-man and back-rank-guard terms, passed men with a promotion race, and endgame corner pressure.
 
 ## Run it
 
