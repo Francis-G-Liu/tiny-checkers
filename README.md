@@ -1,15 +1,23 @@
-# tiny-checkers
+# tiny-checkers-v35
 
 [![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers-v35/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/Francis-G-Liu/tiny-checkers-v35/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-A bitboard negamax checkers engine (English draughts) in 4 KB of Python: iterative-deepening alpha-beta with aspiration windows, a transposition table keyed by Zobrist hash and no-capture bucket, killers, countermoves, gravity history, null-move pruning, futility pruning, late-move reductions and capture-plus-promotion quiescence, under a fixed node budget that extends once when the root best move or score proves unstable. Move generation is bit-parallel (shift-mask capture detection), and the evaluation caches by position with incrementally maintained piece-square terms. Evaluation: material (king 200), piece-square terms, mobility, center occupancy, passed men with a promotion race, material-imbalance scaling, conversion pressure as the no-capture count grows, and endgame corner pressure. Every strength change was kept only after head-to-head match wins against the previous version.
+A checkers engine in at most 4,096 bytes of Python: a 32-square bitboard
+move generator with precomputed step/jump tables, negamax alpha-beta with
+principal-variation search, a transposition table, killer/history move
+ordering and capture quiescence, searched to a fixed node budget (never a
+clock, so trials replay move for move). Evaluation: material (man 100,
+king 170) with advancement/centre piece-square terms, back-rank guard,
+mobility, defended and runaway men, material scaling as pieces come off,
+and king mop-up in endgames. Node budgets scale by phase and opponent
+strength under a fixed trial-wide node bank.
 
 ## Run it
 
 ```sh
-MAKEFUN_ENV_URL=http://127.0.0.1:8080 python3 main.py
+MAKEFUN_ENV_URL=http://localhost:8080 python3 main.py
 ```
 
 ---
